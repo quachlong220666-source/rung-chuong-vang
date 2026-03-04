@@ -1,0 +1,2002 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rung Chuông Vàng – THCS Lý Tự Trọng</title>
+<meta name="author" content="Huỳnh Thị Thuỳ Dương – THCS Lý Tự Trọng, Tây Ninh">
+<meta name="description" content="Ứng dụng Rung Chuông Vàng THCS – Chương trình Kết Nối Tri Thức – Lớp 6 đến 9">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Nunito:wght@400;600;700;800;900&family=Oswald:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --gold: #FFD700;
+  --gold-light: #FFE55C;
+  --gold-dark: #B8860B;
+  --navy: #0a0e2e;
+  --navy-mid: #111535;
+  --navy-light: #1a2050;
+  --purple: #2d1b69;
+  --red: #e63946;
+  --green: #2ecc71;
+  --blue: #3a86ff;
+  --white: #f0f4ff;
+  --gray: #8892b0;
+  --correct: #00c853;
+  --wrong: #ff1744;
+  --eliminated: #3a3a5c;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Nunito', sans-serif;
+  background: var(--navy);
+  color: var(--white);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+
+/* MUSIC TOGGLE */
+.music-btn {
+  display: flex; align-items: center; gap: 0.4rem;
+  padding: 0.4rem 0.9rem;
+  border: 1px solid rgba(255,215,0,0.35);
+  background: rgba(255,215,0,0.08);
+  color: var(--gold-light);
+  border-radius: 20px;
+  cursor: pointer;
+  font-family: 'Nunito', sans-serif;
+  font-size: 0.8rem; font-weight: 700;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+.music-btn:hover { background: rgba(255,215,0,0.18); border-color: var(--gold); }
+.music-btn.playing { 
+  background: rgba(255,215,0,0.2); 
+  border-color: var(--gold);
+  box-shadow: 0 0 12px rgba(255,215,0,0.3);
+}
+.music-btn .note-icon {
+  font-size: 1rem;
+  animation: none;
+}
+.music-btn.playing .note-icon {
+  animation: noteDance 0.6s ease infinite alternate;
+}
+@keyframes noteDance { 0%{transform:rotate(-10deg) scale(1)} 100%{transform:rotate(10deg) scale(1.15)} }
+
+/* ===== STARS BACKGROUND ===== */
+.stars-bg {
+  position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  background: radial-gradient(ellipse at 20% 50%, #1a0533 0%, transparent 60%),
+              radial-gradient(ellipse at 80% 20%, #0d1a4a 0%, transparent 50%),
+              radial-gradient(ellipse at 60% 80%, #0a2020 0%, transparent 50%),
+              linear-gradient(135deg, #050815 0%, #0a0e2e 50%, #0d0525 100%);
+}
+.stars-bg::before {
+  content: '';
+  position: absolute; inset: 0;
+  background-image: 
+    radial-gradient(1px 1px at 20% 30%, rgba(255,215,0,0.6) 0%, transparent 100%),
+    radial-gradient(1px 1px at 40% 70%, rgba(255,255,255,0.5) 0%, transparent 100%),
+    radial-gradient(1px 1px at 60% 20%, rgba(255,215,0,0.4) 0%, transparent 100%),
+    radial-gradient(1px 1px at 80% 60%, rgba(255,255,255,0.6) 0%, transparent 100%),
+    radial-gradient(1px 1px at 10% 80%, rgba(255,215,0,0.5) 0%, transparent 100%),
+    radial-gradient(1px 1px at 90% 40%, rgba(255,255,255,0.4) 0%, transparent 100%),
+    radial-gradient(2px 2px at 30% 50%, rgba(255,215,0,0.3) 0%, transparent 100%),
+    radial-gradient(1px 1px at 70% 85%, rgba(255,255,255,0.5) 0%, transparent 100%),
+    radial-gradient(1px 1px at 50% 10%, rgba(255,215,0,0.6) 0%, transparent 100%),
+    radial-gradient(1px 1px at 15% 45%, rgba(200,200,255,0.4) 0%, transparent 100%),
+    radial-gradient(1px 1px at 85% 75%, rgba(200,200,255,0.3) 0%, transparent 100%);
+  animation: twinkle 4s ease-in-out infinite alternate;
+}
+@keyframes twinkle { 0%{opacity:.5} 100%{opacity:1} }
+
+/* ===== SCREENS ===== */
+.screen {
+  position: relative; z-index: 1;
+  min-height: 100vh;
+  display: none;
+}
+.screen.active { display: flex; flex-direction: column; }
+
+/* ===== SPLASH SCREEN ===== */
+#splash {
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 2rem;
+}
+.splash-logo {
+  font-family: 'Oswald', sans-serif;
+  font-size: clamp(2.5rem, 8vw, 6rem);
+  font-weight: 700;
+  background: linear-gradient(135deg, #FFD700, #FF8C00, #FFD700, #FFF176);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  text-shadow: none;
+  filter: drop-shadow(0 0 30px rgba(255,215,0,0.5));
+  animation: splashIn 1s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  line-height: 1.1;
+}
+.splash-bell {
+  font-size: clamp(3rem, 10vw, 7rem);
+  animation: bellRing 1s ease-in-out 0.5s both, float 3s ease-in-out 1.5s infinite;
+  display: block;
+  filter: drop-shadow(0 0 20px rgba(255,215,0,0.6));
+}
+@keyframes bellRing {
+  0%{transform:rotate(-30deg) scale(0)} 50%{transform:rotate(15deg) scale(1.1)} 70%{transform:rotate(-10deg)} 100%{transform:rotate(0) scale(1)}
+}
+@keyframes float {
+  0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)}
+}
+.splash-subtitle {
+  font-size: clamp(1rem, 2.5vw, 1.4rem);
+  color: var(--gold-light);
+  margin: 0.5rem 0 2rem;
+  animation: fadeUp 0.8s ease 0.8s both;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+.splash-divider {
+  width: 200px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  margin: 1rem auto;
+  animation: fadeUp 0.8s ease 1s both;
+}
+.splash-author {
+  animation: fadeUp 0.8s ease 1.2s both;
+  margin-top: 1rem;
+}
+.splash-author .name {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(1.1rem, 3vw, 1.8rem);
+  color: var(--gold);
+  font-weight: 700;
+}
+.splash-author .role {
+  font-size: clamp(0.8rem, 2vw, 1rem);
+  color: var(--gray);
+  margin-top: 0.3rem;
+}
+.splash-school {
+  font-size: clamp(0.9rem, 2.2vw, 1.1rem);
+  color: rgba(255,215,0,0.7);
+  margin-top: 0.2rem;
+}
+.splash-btn {
+  margin-top: 2.5rem;
+  padding: 1rem 3rem;
+  font-family: 'Oswald', sans-serif;
+  font-size: 1.3rem;
+  font-weight: 600;
+  background: linear-gradient(135deg, var(--gold), #FF8C00);
+  color: var(--navy);
+  border: none;
+  border-radius: 50px;
+  cursor: pointer;
+  animation: fadeUp 0.8s ease 1.5s both, pulse-btn 2s ease 2.5s infinite;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  box-shadow: 0 0 30px rgba(255,215,0,0.4), 0 10px 30px rgba(0,0,0,0.3);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.splash-btn:hover { transform: translateY(-3px) scale(1.05); box-shadow: 0 0 50px rgba(255,215,0,0.6), 0 15px 40px rgba(0,0,0,0.4); }
+@keyframes pulse-btn { 0%,100%{box-shadow:0 0 30px rgba(255,215,0,0.4)} 50%{box-shadow:0 0 60px rgba(255,215,0,0.8)} }
+@keyframes splashIn { 0%{transform:scale(0.3) rotate(-10deg);opacity:0} 100%{transform:scale(1) rotate(0);opacity:1} }
+@keyframes fadeUp { 0%{transform:translateY(30px);opacity:0} 100%{transform:translateY(0);opacity:1} }
+
+/* ===== SETUP SCREEN ===== */
+#setup {
+  padding: 1rem;
+  min-height: 100vh;
+}
+.setup-header {
+  text-align: center;
+  padding: 1rem 0 0.5rem;
+}
+.setup-header h1 {
+  font-family: 'Oswald', sans-serif;
+  font-size: clamp(1.5rem, 4vw, 2.5rem);
+  background: linear-gradient(135deg, var(--gold), #FF8C00);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+}
+.setup-tabs {
+  display: flex; gap: 0.5rem; justify-content: center;
+  margin: 1rem 0; flex-wrap: wrap;
+}
+.tab-btn {
+  padding: 0.6rem 1.2rem;
+  border: 2px solid rgba(255,215,0,0.3);
+  background: rgba(255,215,0,0.05);
+  color: var(--gray);
+  border-radius: 8px;
+  cursor: pointer;
+  font-family: 'Nunito', sans-serif;
+  font-weight: 700;
+  font-size: 0.9rem;
+  transition: all 0.2s;
+}
+.tab-btn.active {
+  border-color: var(--gold);
+  background: rgba(255,215,0,0.15);
+  color: var(--gold);
+}
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+.setup-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1rem;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+.card {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,215,0,0.2);
+  border-radius: 16px;
+  padding: 1.2rem;
+  backdrop-filter: blur(10px);
+}
+.card h3 {
+  font-family: 'Oswald', sans-serif;
+  color: var(--gold);
+  font-size: 1rem;
+  margin-bottom: 0.8rem;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  display: flex; align-items: center; gap: 0.5rem;
+}
+.grade-btns { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.grade-btn {
+  width: 60px; height: 60px;
+  border: 2px solid rgba(255,215,0,0.3);
+  background: rgba(255,215,0,0.05);
+  color: var(--white);
+  border-radius: 12px;
+  cursor: pointer;
+  font-family: 'Oswald', sans-serif;
+  font-size: 1.4rem;
+  font-weight: 700;
+  transition: all 0.2s;
+}
+.grade-btn.active {
+  border-color: var(--gold);
+  background: linear-gradient(135deg, rgba(255,215,0,0.2), rgba(255,140,0,0.2));
+  color: var(--gold);
+  box-shadow: 0 0 20px rgba(255,215,0,0.3);
+}
+.subject-grid {
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.4rem;
+}
+.subject-cb {
+  display: flex; align-items: center; gap: 0.5rem;
+  padding: 0.5rem;
+  border: 1px solid rgba(255,215,0,0.15);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-size: 0.85rem;
+}
+.subject-cb:hover { border-color: rgba(255,215,0,0.4); background: rgba(255,215,0,0.05); }
+.subject-cb.selected { border-color: var(--gold); background: rgba(255,215,0,0.1); color: var(--gold); }
+.subject-cb input { display: none; }
+
+.lesson-list {
+  max-height: 250px; overflow-y: auto;
+  scrollbar-width: thin; scrollbar-color: var(--gold-dark) transparent;
+}
+.lesson-item {
+  display: flex; align-items: center; gap: 0.5rem;
+  padding: 0.4rem 0.5rem;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.83rem;
+  transition: background 0.15s;
+}
+.lesson-item:hover { background: rgba(255,215,0,0.08); }
+.lesson-item.selected { background: rgba(255,215,0,0.12); color: var(--gold-light); }
+.lesson-item input { display: none; }
+.lesson-check { width: 16px; height: 16px; border: 2px solid rgba(255,215,0,0.4); border-radius: 4px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 10px; }
+.lesson-item.selected .lesson-check { background: var(--gold); border-color: var(--gold); color: var(--navy); }
+
+label.control-row {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 0.8rem; font-size: 0.9rem;
+}
+.control-row span { color: var(--gray); font-size: 0.85rem; }
+select, input[type=number], input[type=text], input[type=password], textarea {
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,215,0,0.25);
+  color: var(--white);
+  border-radius: 8px;
+  padding: 0.4rem 0.7rem;
+  font-family: 'Nunito', sans-serif;
+  font-size: 0.88rem;
+  outline: none;
+  transition: border-color 0.2s;
+}
+select:focus, input:focus, textarea:focus { border-color: var(--gold); }
+select option { background: var(--navy-mid); }
+
+.range-wrap { display: flex; align-items: center; gap: 0.5rem; width: 100%; }
+input[type=range] {
+  flex: 1; height: 4px; accent-color: var(--gold);
+  background: rgba(255,215,0,0.2); border: none; padding: 0;
+}
+.range-val { color: var(--gold); font-weight: 800; min-width: 30px; text-align: center; }
+
+.api-input-wrap { position: relative; }
+.api-input-wrap input { width: 100%; padding-right: 2.5rem; }
+.api-toggle { position: absolute; right: 0.5rem; top: 50%; transform: translateY(-50%); cursor: pointer; color: var(--gray); font-size: 1rem; background: none; border: none; }
+
+.status-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--gray); display: inline-block; }
+.status-dot.ok { background: var(--correct); box-shadow: 0 0 8px var(--correct); }
+.status-dot.err { background: var(--wrong); box-shadow: 0 0 8px var(--wrong); }
+
+.btn-primary {
+  width: 100%; padding: 0.9rem;
+  background: linear-gradient(135deg, var(--gold), #FF8C00);
+  color: var(--navy);
+  border: none; border-radius: 12px;
+  font-family: 'Oswald', sans-serif;
+  font-size: 1.1rem; font-weight: 700;
+  cursor: pointer; letter-spacing: 1px;
+  transition: all 0.2s;
+  text-transform: uppercase;
+  box-shadow: 0 4px 20px rgba(255,215,0,0.3);
+}
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(255,215,0,0.5); }
+.btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+.btn-secondary {
+  padding: 0.6rem 1.2rem;
+  background: rgba(255,215,0,0.1);
+  color: var(--gold);
+  border: 1px solid rgba(255,215,0,0.4);
+  border-radius: 8px;
+  font-family: 'Nunito', sans-serif;
+  font-weight: 700; font-size: 0.88rem;
+  cursor: pointer; transition: all 0.2s;
+}
+.btn-secondary:hover { background: rgba(255,215,0,0.2); }
+
+.toggle-wrap { display: flex; align-items: center; gap: 0.8rem; }
+.toggle {
+  position: relative; width: 48px; height: 26px;
+  background: rgba(255,255,255,0.1); border-radius: 13px;
+  cursor: pointer; transition: background 0.3s; flex-shrink: 0;
+  border: none;
+}
+.toggle.on { background: var(--gold); }
+.toggle::after {
+  content: ''; position: absolute;
+  width: 20px; height: 20px;
+  background: white; border-radius: 50%;
+  top: 3px; left: 3px; transition: left 0.3s;
+}
+.toggle.on::after { left: 25px; }
+
+.province-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 0.4rem; max-height: 300px; overflow-y: auto;
+}
+.province-item {
+  padding: 0.5rem 0.7rem;
+  border: 1px solid rgba(255,215,0,0.15);
+  border-radius: 8px; cursor: pointer;
+  font-size: 0.8rem; transition: all 0.2s;
+  position: relative;
+}
+.province-item:hover { border-color: rgba(255,215,0,0.4); background: rgba(255,215,0,0.05); }
+.province-item.selected { border-color: var(--gold); background: rgba(255,215,0,0.15); color: var(--gold); }
+.province-item .merged-from { font-size: 0.68rem; color: var(--gray); margin-top: 2px; }
+
+.loading-bar {
+  width: 100%; height: 6px;
+  background: rgba(255,255,255,0.1);
+  border-radius: 3px; overflow: hidden; margin: 0.5rem 0;
+}
+.loading-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--gold), #FF8C00, var(--gold));
+  background-size: 200% 100%;
+  border-radius: 3px;
+  transition: width 0.5s ease;
+  animation: shimmer 1.5s infinite;
+}
+@keyframes shimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
+
+/* ===== COMPETITION SCREEN ===== */
+#competition {
+  flex-direction: column;
+  min-height: 100vh;
+}
+.comp-header {
+  background: rgba(0,0,0,0.4);
+  padding: 0.6rem 1rem;
+  display: flex; align-items: center; justify-content: space-between;
+  border-bottom: 1px solid rgba(255,215,0,0.2);
+  backdrop-filter: blur(10px);
+}
+.comp-title {
+  font-family: 'Oswald', sans-serif;
+  font-size: clamp(0.9rem, 2vw, 1.3rem);
+  background: linear-gradient(135deg, var(--gold), #FF8C00);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+}
+.comp-info { display: flex; gap: 1rem; align-items: center; font-size: 0.85rem; }
+.comp-info span { color: var(--gray); }
+.comp-info strong { color: var(--gold-light); }
+.comp-author {
+  font-family: 'Playfair Display', serif;
+  font-size: 0.7rem; color: rgba(255,215,0,0.5);
+  text-align: right;
+}
+
+.comp-body {
+  flex: 1; display: grid;
+  grid-template-columns: 1fr 280px;
+  grid-template-rows: 1fr auto;
+  gap: 1rem; padding: 1rem;
+  max-width: 1400px; width: 100%; margin: 0 auto;
+}
+@media(max-width: 900px) {
+  .comp-body { grid-template-columns: 1fr; }
+  .students-panel { order: 3; }
+}
+
+/* QUESTION AREA */
+.question-area {
+  display: flex; flex-direction: column; gap: 0.8rem;
+}
+.slogan-banner {
+  background: linear-gradient(135deg, rgba(255,215,0,0.1), rgba(255,140,0,0.1));
+  border: 1px solid rgba(255,215,0,0.3);
+  border-radius: 12px;
+  padding: 0.7rem 1.2rem;
+  text-align: center;
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(0.9rem, 2vw, 1.2rem);
+  color: var(--gold-light);
+  animation: sloganIn 0.6s cubic-bezier(0.34,1.56,0.64,1) both;
+  min-height: 50px; display: flex; align-items: center; justify-content: center;
+}
+@keyframes sloganIn { 0%{transform:scale(0.8);opacity:0} 100%{transform:scale(1);opacity:1} }
+
+.question-card {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,215,0,0.25);
+  border-radius: 16px;
+  padding: 1.5rem;
+  position: relative;
+  backdrop-filter: blur(10px);
+}
+.q-number {
+  font-size: 0.8rem; color: var(--gray); margin-bottom: 0.5rem;
+  text-transform: uppercase; letter-spacing: 1px;
+}
+.q-text {
+  font-size: clamp(1.1rem, 2.5vw, 1.6rem);
+  font-weight: 700; line-height: 1.5;
+  color: var(--white);
+  min-height: 80px;
+}
+.q-level-badge {
+  display: inline-block; margin-top: 0.5rem;
+  padding: 0.2rem 0.8rem;
+  border-radius: 20px; font-size: 0.72rem; font-weight: 700;
+}
+.level-nhan_biet { background: rgba(46,204,113,0.2); color: #2ecc71; border: 1px solid rgba(46,204,113,0.4); }
+.level-thong_hieu { background: rgba(52,152,219,0.2); color: #3498db; border: 1px solid rgba(52,152,219,0.4); }
+.level-van_dung { background: rgba(231,76,60,0.2); color: #e74c3c; border: 1px solid rgba(231,76,60,0.4); }
+
+.options-grid {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 0.7rem; margin-top: 1rem;
+}
+.option-btn {
+  padding: 0.8rem 1rem;
+  border: 2px solid rgba(255,255,255,0.15);
+  background: rgba(255,255,255,0.04);
+  color: var(--white);
+  border-radius: 12px; cursor: pointer;
+  font-family: 'Nunito', sans-serif;
+  font-size: clamp(0.85rem, 1.8vw, 1rem);
+  font-weight: 700; text-align: left;
+  transition: all 0.2s;
+  display: flex; align-items: center; gap: 0.7rem;
+}
+.option-btn .opt-key {
+  width: 28px; height: 28px; flex-shrink: 0;
+  border-radius: 8px;
+  background: rgba(255,215,0,0.15);
+  color: var(--gold);
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Oswald', sans-serif;
+  font-weight: 700;
+}
+.option-btn:hover { border-color: var(--gold); background: rgba(255,215,0,0.08); }
+.option-btn.correct { border-color: var(--correct); background: rgba(0,200,83,0.15); animation: correctFlash 0.5s ease; }
+.option-btn.wrong { border-color: var(--wrong); background: rgba(255,23,68,0.15); }
+@keyframes correctFlash { 0%,50%{box-shadow:0 0 30px rgba(0,200,83,0.8)} }
+
+/* TIMER */
+.timer-wrap {
+  display: flex; align-items: center; justify-content: center;
+  gap: 1.5rem; padding: 0.5rem;
+}
+.timer-circle {
+  position: relative; width: 100px; height: 100px;
+  flex-shrink: 0;
+}
+.timer-circle svg { transform: rotate(-90deg); }
+.timer-circle .bg-ring { fill: none; stroke: rgba(255,255,255,0.1); stroke-width: 8; }
+.timer-circle .fg-ring {
+  fill: none; stroke: var(--gold); stroke-width: 8;
+  stroke-linecap: round;
+  stroke-dasharray: 283;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 1s linear, stroke 0.5s;
+}
+.timer-circle .timer-num {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Oswald', sans-serif;
+  font-size: 2rem; font-weight: 700; color: var(--gold);
+}
+.timer-urgent .fg-ring { stroke: var(--red); }
+.timer-urgent .timer-num { color: var(--red); animation: timerPulse 0.5s ease infinite; }
+@keyframes timerPulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.1)} }
+
+/* STUDENTS PANEL */
+.students-panel {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,215,0,0.15);
+  border-radius: 16px;
+  padding: 1rem;
+  display: flex; flex-direction: column; gap: 0.8rem;
+}
+.panel-title {
+  font-family: 'Oswald', sans-serif;
+  color: var(--gold);
+  font-size: 0.9rem;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  text-align: center;
+}
+.students-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 5px;
+}
+.student-box {
+  aspect-ratio: 1;
+  border-radius: 8px;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  font-family: 'Oswald', sans-serif;
+  font-size: clamp(0.65rem, 1.5vw, 0.8rem);
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.3s;
+  border: 1px solid transparent;
+  position: relative;
+  background: rgba(46,204,113,0.15);
+  border-color: rgba(46,204,113,0.3);
+  color: #2ecc71;
+  user-select: none;
+}
+.student-box.eliminated {
+  background: rgba(58,58,92,0.5);
+  border-color: rgba(100,100,150,0.3);
+  color: rgba(150,150,180,0.4);
+  animation: elimAnim 0.5s ease;
+}
+.student-box.winner {
+  background: linear-gradient(135deg, rgba(255,215,0,0.3), rgba(255,140,0,0.3));
+  border-color: var(--gold);
+  color: var(--gold);
+  animation: winnerPulse 1s ease infinite;
+}
+@keyframes elimAnim {
+  0%{transform:scale(1)} 30%{transform:scale(1.2) rotate(10deg)} 60%{transform:scale(0.8) rotate(-5deg)} 100%{transform:scale(1)}
+}
+@keyframes winnerPulse {
+  0%,100%{box-shadow:0 0 10px rgba(255,215,0,0.4)} 50%{box-shadow:0 0 25px rgba(255,215,0,0.8)}
+}
+.student-box .x-mark { font-size: 1.2rem; }
+.panel-stats { font-size: 0.8rem; color: var(--gray); text-align: center; }
+.panel-stats strong { color: var(--gold); }
+
+/* COMP CONTROLS */
+.comp-controls {
+  grid-column: 1 / -1;
+  display: flex; gap: 0.7rem; flex-wrap: wrap; justify-content: center;
+  padding: 0.5rem 0 0;
+}
+.ctrl-btn {
+  padding: 0.7rem 1.5rem;
+  border-radius: 10px;
+  font-family: 'Oswald', sans-serif;
+  font-size: 1rem; font-weight: 600;
+  cursor: pointer; transition: all 0.2s;
+  letter-spacing: 1px; border: none;
+}
+.ctrl-btn.gold { background: linear-gradient(135deg, var(--gold), #FF8C00); color: var(--navy); }
+.ctrl-btn.green { background: linear-gradient(135deg, var(--correct), #00a040); color: white; }
+.ctrl-btn.red { background: linear-gradient(135deg, var(--wrong), #c62828); color: white; }
+.ctrl-btn.blue { background: linear-gradient(135deg, var(--blue), #1565c0); color: white; }
+.ctrl-btn.gray { background: rgba(255,255,255,0.1); color: var(--gray); border: 1px solid rgba(255,255,255,0.2); }
+.ctrl-btn:hover { transform: translateY(-2px); filter: brightness(1.15); }
+
+/* ANSWER REVEAL */
+.answer-reveal {
+  display: none;
+  position: fixed; inset: 0; z-index: 100;
+  background: rgba(0,0,0,0.8);
+  backdrop-filter: blur(5px);
+  align-items: center; justify-content: center;
+}
+.answer-reveal.show { display: flex; }
+.answer-card {
+  background: linear-gradient(135deg, var(--navy-mid), var(--purple));
+  border: 2px solid var(--gold);
+  border-radius: 24px;
+  padding: 2rem 3rem;
+  text-align: center;
+  max-width: 500px;
+  animation: popIn 0.4s cubic-bezier(0.34,1.56,0.64,1);
+}
+@keyframes popIn { 0%{transform:scale(0.5);opacity:0} 100%{transform:scale(1);opacity:1} }
+.answer-card .ans-label { color: var(--gray); font-size: 0.9rem; text-transform: uppercase; letter-spacing: 2px; }
+.answer-card .ans-text { font-size: 1.8rem; font-weight: 900; color: var(--correct); margin: 0.5rem 0; font-family: 'Oswald', sans-serif; }
+.answer-card .ans-explain { color: rgba(255,255,255,0.7); font-size: 0.9rem; line-height: 1.5; margin-top: 0.5rem; }
+
+/* RESULT SCREEN */
+#result {
+  align-items: center; justify-content: center;
+  text-align: center; padding: 2rem;
+}
+.result-fireworks { font-size: 4rem; animation: fireworksPulse 0.5s ease infinite; }
+@keyframes fireworksPulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.2)} }
+.result-title {
+  font-family: 'Oswald', sans-serif;
+  font-size: clamp(2rem, 6vw, 4rem);
+  background: linear-gradient(135deg, var(--gold), #FF8C00, var(--gold));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  margin: 0.5rem 0;
+}
+.winner-crown { font-size: 3rem; }
+.winner-name {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(1.5rem, 4vw, 2.5rem);
+  color: var(--gold-light);
+  font-weight: 700;
+}
+.winner-badge {
+  display: inline-block;
+  padding: 0.5rem 2rem;
+  background: linear-gradient(135deg, var(--gold), #FF8C00);
+  color: var(--navy);
+  border-radius: 50px;
+  font-size: 1rem; font-weight: 800;
+  margin: 1rem 0;
+  font-family: 'Oswald', sans-serif;
+  letter-spacing: 2px;
+}
+.result-credits {
+  margin-top: 2rem;
+  padding: 1rem 2rem;
+  background: rgba(255,215,0,0.05);
+  border: 1px solid rgba(255,215,0,0.2);
+  border-radius: 16px;
+  animation: fadeUp 0.8s ease 2s both;
+}
+.result-credits .cr-name { font-family: 'Playfair Display', serif; color: var(--gold); font-size: 1rem; }
+.result-credits .cr-info { color: var(--gray); font-size: 0.85rem; margin-top: 0.2rem; }
+
+/* PARTICLES */
+.particle-container { position: fixed; inset: 0; pointer-events: none; z-index: 50; }
+.particle {
+  position: absolute; border-radius: 50%;
+  animation: particleFly 1.5s ease-out forwards;
+}
+@keyframes particleFly {
+  0%{transform:translateY(0) scale(1);opacity:1}
+  100%{transform:translateY(-200px) scale(0);opacity:0}
+}
+
+/* MODAL */
+.modal-overlay {
+  display: none; position: fixed; inset: 0; z-index: 200;
+  background: rgba(0,0,0,0.7); backdrop-filter: blur(5px);
+  align-items: center; justify-content: center;
+}
+.modal-overlay.show { display: flex; }
+.modal-box {
+  background: var(--navy-mid);
+  border: 1px solid rgba(255,215,0,0.3);
+  border-radius: 20px;
+  padding: 2rem; max-width: 400px; width: 90%;
+  text-align: center;
+  animation: popIn 0.3s ease;
+}
+.modal-box h3 { color: var(--gold); margin-bottom: 0.5rem; font-family: 'Oswald', sans-serif; font-size: 1.3rem; }
+.modal-box p { color: var(--gray); margin-bottom: 1.5rem; font-size: 0.9rem; line-height: 1.5; }
+.modal-actions { display: flex; gap: 0.8rem; justify-content: center; }
+
+/* NOTIFICATION TOAST */
+.toast {
+  position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%);
+  background: rgba(30,30,60,0.95);
+  border: 1px solid rgba(255,215,0,0.4);
+  color: var(--white); padding: 0.8rem 1.5rem;
+  border-radius: 10px; font-size: 0.9rem;
+  z-index: 300; opacity: 0;
+  transition: opacity 0.3s;
+  pointer-events: none;
+}
+.toast.show { opacity: 1; }
+
+/* Responsive */
+@media(max-width: 600px) {
+  .options-grid { grid-template-columns: 1fr; }
+  .students-grid { grid-template-columns: repeat(9, 1fr); }
+  .comp-body { grid-template-columns: 1fr; padding: 0.5rem; }
+}
+</style>
+</head>
+<body>
+<div class="stars-bg"></div>
+<div class="particle-container" id="particles"></div>
+
+<!-- SPLASH SCREEN -->
+<div class="screen active" id="splash">
+  <span class="splash-bell">🔔</span>
+  <div class="splash-logo">RUNG CHUÔNG VÀNG</div>
+  <div class="splash-subtitle">Chương trình tri thức THCS · Kết Nối Tri Thức</div>
+  <div class="splash-divider"></div>
+  <div class="splash-author">
+    <div class="name">✨ Cô Huỳnh Thị Thuỳ Dương ✨</div>
+    <div class="role">Giáo viên Khoa học Tự nhiên</div>
+    <div class="splash-school">🏫 THCS Lý Tự Trọng – Phường Long Hoa, Tây Ninh</div>
+  </div>
+  <button class="splash-btn" onclick="showScreen('setup')">🚀 BẮT ĐẦU</button>
+</div>
+
+<!-- SETUP SCREEN -->
+<div class="screen" id="setup">
+  <div class="setup-header">
+    <h1>🔔 TRUNG TÂM ĐIỀU KHIỂN</h1>
+  </div>
+  <div class="setup-tabs">
+    <button class="tab-btn active" onclick="switchTab('tab-config')">⚙️ Cấu hình</button>
+    <button class="tab-btn" onclick="switchTab('tab-ai')">🤖 AI Câu hỏi</button>
+    <button class="tab-btn" onclick="switchTab('tab-local')">🗺️ Địa phương</button>
+    <button class="tab-btn" onclick="switchTab('tab-preview')">👁️ Xem trước</button>
+  </div>
+
+  <!-- TAB CẤU HÌNH -->
+  <div class="tab-content active" id="tab-config">
+    <div class="setup-grid">
+      <div class="card">
+        <h3>📚 Khối lớp</h3>
+        <div class="grade-btns">
+          <button class="grade-btn active" data-grade="6" onclick="selectGrade(6)">6</button>
+          <button class="grade-btn" data-grade="7" onclick="selectGrade(7)">7</button>
+          <button class="grade-btn" data-grade="8" onclick="selectGrade(8)">8</button>
+          <button class="grade-btn" data-grade="9" onclick="selectGrade(9)">9</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>📖 Môn học</h3>
+        <div class="subject-grid" id="subjectGrid"></div>
+      </div>
+      <div class="card" style="grid-column: span 2">
+        <h3>📝 Bài học <button class="btn-secondary" onclick="selectAllLessons()" style="margin-left:auto">Chọn tất cả</button></h3>
+        <div class="lesson-list" id="lessonList"></div>
+      </div>
+      <div class="card">
+        <h3>🎮 Cài đặt cuộc thi</h3>
+        <label class="control-row">
+          <span>Số câu hỏi</span>
+          <select id="numQuestions">
+            <option value="10">10 câu</option>
+            <option value="15" selected>15 câu</option>
+            <option value="20">20 câu</option>
+            <option value="30">30 câu</option>
+          </select>
+        </label>
+        <label class="control-row">
+          <span>Thời gian/câu</span>
+          <select id="timePerQ">
+            <option value="15">15 giây</option>
+            <option value="30" selected>30 giây</option>
+            <option value="45">45 giây</option>
+            <option value="60">60 giây</option>
+          </select>
+        </label>
+        <label class="control-row">
+          <span>Chế độ thi</span>
+          <select id="gameMode">
+            <option value="eliminate">Loại dần cổ điển</option>
+            <option value="lives">Có vòng đời (3 mạng)</option>
+            <option value="score">Tích điểm</option>
+          </select>
+        </label>
+        <div style="margin-bottom:0.8rem">
+          <div style="display:flex;justify-content:space-between;margin-bottom:0.5rem"><span style="color:var(--gray);font-size:0.85rem">Số học sinh</span><span style="color:var(--gold);font-weight:800" id="studentCountLabel">35</span></div>
+          <div class="range-wrap"><input type="range" min="5" max="45" value="35" id="studentCount" oninput="document.getElementById('studentCountLabel').textContent=this.value"></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>🎯 Phân bổ độ khó</h3>
+        <div style="margin-bottom:0.8rem">
+          <div style="display:flex;justify-content:space-between;margin-bottom:0.3rem"><span style="color:var(--gray);font-size:0.85rem">🟢 Nhận biết</span><span class="range-val" id="nb-val">40</span>%</div>
+          <div class="range-wrap"><input type="range" min="10" max="70" value="40" id="nb-range" oninput="updateDifficulty()"></div>
+        </div>
+        <div style="margin-bottom:0.8rem">
+          <div style="display:flex;justify-content:space-between;margin-bottom:0.3rem"><span style="color:var(--gray);font-size:0.85rem">🔵 Thông hiểu</span><span class="range-val" id="th-val">40</span>%</div>
+          <div class="range-wrap"><input type="range" min="10" max="70" value="40" id="th-range" oninput="updateDifficulty()"></div>
+        </div>
+        <div style="margin-bottom:0.8rem">
+          <div style="display:flex;justify-content:space-between;margin-bottom:0.3rem"><span style="color:var(--gray);font-size:0.85rem">🔴 Vận dụng</span><span class="range-val" id="vd-val">20</span>%</div>
+          <div class="range-wrap"><input type="range" min="5" max="50" value="20" id="vd-range" oninput="updateDifficulty()"></div>
+        </div>
+        <div style="font-size:0.75rem;color:var(--gray);text-align:right" id="diffTotal">Tổng: 100%</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB AI -->
+  <div class="tab-content" id="tab-ai">
+    <div class="setup-grid">
+      <div class="card">
+        <h3>🔑 Anthropic API Key</h3>
+        <p style="color:var(--gray);font-size:0.82rem;margin-bottom:0.8rem">Nhập API Key để AI tự sinh câu hỏi. <a href="https://console.anthropic.com" target="_blank" style="color:var(--gold)">Lấy key tại đây ↗</a></p>
+        <div class="api-input-wrap" style="margin-bottom:0.8rem">
+          <input type="password" id="apiKey" placeholder="sk-ant-..." style="width:100%;padding-right:2.5rem">
+          <button class="api-toggle" onclick="toggleApiKey()">👁</button>
+        </div>
+        <div style="display:flex;align-items:center;gap:0.7rem;margin-bottom:0.8rem">
+          <button class="btn-secondary" onclick="testApiKey()">Kiểm tra kết nối</button>
+          <span class="status-dot" id="apiStatus"></span>
+          <span id="apiStatusText" style="font-size:0.8rem;color:var(--gray)">Chưa kiểm tra</span>
+        </div>
+      </div>
+      <div class="card">
+        <h3>🤖 Cài đặt AI sinh câu hỏi</h3>
+        <label class="control-row">
+          <span>Loại câu hỏi</span>
+          <select id="qType">
+            <option value="multiple_choice">Trắc nghiệm 4 đáp án</option>
+            <option value="true_false">Đúng / Sai</option>
+            <option value="mixed">Hỗn hợp</option>
+          </select>
+        </label>
+        <label class="control-row">
+          <span>Phong cách câu hỏi</span>
+          <select id="qTone">
+            <option value="academic">Học thuật chuẩn</option>
+            <option value="fun" selected>Gần gũi vui vẻ</option>
+            <option value="challenge">Thách thức cao</option>
+          </select>
+        </label>
+        <div class="toggle-wrap" style="margin-bottom:0.8rem">
+          <button class="toggle on" id="sloganToggle" onclick="this.classList.toggle('on')"></button>
+          <span style="font-size:0.88rem">Bật AI Slogan cho mỗi câu hỏi</span>
+        </div>
+        <label class="control-row">
+          <span>Phong cách slogan</span>
+          <select id="sloganStyle">
+            <option value="mixed" selected>Hỗn hợp</option>
+            <option value="funny">Hài hước</option>
+            <option value="serious">Nghiêm túc</option>
+            <option value="inspiring">Truyền cảm hứng</option>
+          </select>
+        </label>
+      </div>
+      <div class="card" style="grid-column: span 2">
+        <h3>🚀 Sinh câu hỏi</h3>
+        <div id="genStatus" style="color:var(--gray);font-size:0.85rem;margin-bottom:0.8rem">Chọn lớp, môn và bài học ở tab Cấu hình trước.</div>
+        <div class="loading-bar" id="genBar" style="display:none"><div class="loading-fill" id="genFill" style="width:0%"></div></div>
+        <button class="btn-primary" id="genBtn" onclick="generateQuestions()">🤖 SINH CÂU HỎI BẰNG AI</button>
+        <div id="qPreviewArea" style="margin-top:1rem"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB ĐỊA PHƯƠNG -->
+  <div class="tab-content" id="tab-local">
+    <div class="setup-grid">
+      <div class="card" style="grid-column:span 2">
+        <h3>🗺️ Chế độ địa phương</h3>
+        <p style="color:var(--gray);font-size:0.85rem;margin-bottom:1rem">Khi bật, AI sẽ lồng ghép kiến thức địa phương vào câu hỏi.</p>
+        <div class="toggle-wrap" style="margin-bottom:1rem">
+          <button class="toggle" id="localToggle" onclick="toggleLocalMode()"></button>
+          <span>Bật chế độ địa phương</span>
+          <span id="localBadge" style="display:none;background:linear-gradient(135deg,var(--gold),#FF8C00);color:var(--navy);padding:0.2rem 0.8rem;border-radius:20px;font-size:0.75rem;font-weight:800"></span>
+        </div>
+        <div id="localConfig" style="display:none">
+          <div style="margin-bottom:0.8rem">
+            <input type="text" id="provinceSearch" placeholder="🔍 Tìm tỉnh (gõ tên cũ hoặc mới)..." style="width:100%;margin-bottom:0.8rem" oninput="filterProvinces()">
+            <div class="province-grid" id="provinceGrid"></div>
+          </div>
+          <label class="control-row">
+            <span>Mức độ lồng ghép</span>
+            <select id="localIntensity">
+              <option value="light">Nhẹ (10–20%)</option>
+              <option value="medium" selected>Vừa (30–40%)</option>
+              <option value="heavy">Đậm (50–60%)</option>
+            </select>
+          </label>
+          <div style="font-size:0.8rem;color:var(--gray);margin-top:0.5rem">
+            📌 Dữ liệu tỉnh thành theo Nghị quyết 202/2025/QH15, hiệu lực 1/7/2025
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB XEM TRƯỚC -->
+  <div class="tab-content" id="tab-preview">
+    <div class="setup-grid">
+      <div class="card" style="grid-column:span 2">
+        <h3>👁️ Xem trước câu hỏi (<span id="previewCount">0</span> câu)</h3>
+        <div id="previewList" style="max-height:400px;overflow-y:auto"></div>
+      </div>
+    </div>
+  </div>
+
+  <div style="max-width:1200px;margin:1rem auto;padding:0 1rem;display:flex;gap:1rem;flex-wrap:wrap">
+    <button class="btn-primary" style="flex:1;min-width:200px" onclick="startCompetition()">🎯 BẮT ĐẦU CUỘC THI</button>
+    <button class="btn-secondary" onclick="showScreen('splash')">← Quay lại</button>
+  </div>
+</div>
+
+<!-- COMPETITION SCREEN -->
+<div class="screen" id="competition">
+  <div class="comp-header">
+    <div>
+      <div class="comp-title">🔔 RUNG CHUÔNG VÀNG</div>
+      <div style="font-size:0.72rem;color:var(--gray)" id="compSubInfo"></div>
+    </div>
+    <div class="comp-info">
+      <span>Câu <strong id="qCurrent">1</strong>/<strong id="qTotal">15</strong></span>
+      <span>Còn lại <strong id="remainCount" style="color:var(--correct)">35</strong> HS</span>
+    </div>
+    <div style="display:flex;flex-direction:column;align-items:flex-end;gap:0.4rem">
+      <div class="comp-author">Cô Huỳnh Thị Thuỳ Dương<br>THCS Lý Tự Trọng – Tây Ninh</div>
+      <button class="music-btn" id="musicToggleBtn" onclick="toggleBgMusic()">
+        <span class="note-icon">🎵</span><span id="musicLabel">Nhạc nền: TẮT</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="comp-body">
+    <div class="question-area">
+      <div class="slogan-banner" id="sloganBanner">💡 Hãy sẵn sàng cho câu hỏi tiếp theo!</div>
+      <div class="question-card">
+        <div class="q-number" id="qNumber">Câu hỏi 1</div>
+        <div class="q-text" id="qText">Câu hỏi sẽ hiển thị tại đây...</div>
+        <div id="qLevelBadge"></div>
+        <div class="options-grid" id="optionsGrid"></div>
+      </div>
+      <div class="timer-wrap">
+        <div class="timer-circle" id="timerCircle">
+          <svg width="100" height="100" viewBox="0 0 100 100">
+            <circle class="bg-ring" cx="50" cy="50" r="45"/>
+            <circle class="fg-ring" id="timerRing" cx="50" cy="50" r="45"/>
+          </svg>
+          <div class="timer-num" id="timerNum">30</div>
+        </div>
+        <div style="flex:1">
+          <div style="font-size:0.8rem;color:var(--gray);margin-bottom:0.4rem">Trạng thái</div>
+          <div id="gameStatus" style="font-weight:700;font-size:0.95rem;color:var(--gold)">⏳ Đang đếm ngược...</div>
+          <div style="margin-top:0.5rem;display:flex;gap:0.5rem;flex-wrap:wrap" id="localModeBadge"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="students-panel">
+      <div class="panel-title">🏆 BẢNG THI ĐẤU</div>
+      <div class="students-grid" id="studentsGrid"></div>
+      <div class="panel-stats">
+        Còn lại: <strong id="panelRemain">35</strong> / <strong id="panelTotal">35</strong>
+      </div>
+      <button class="btn-secondary" style="font-size:0.8rem" onclick="showEliminateModal()">✏️ Chỉnh sửa HS</button>
+    </div>
+
+    <div class="comp-controls">
+      <button class="ctrl-btn gold" onclick="showAnswer()">✅ Hiện đáp án</button>
+      <button class="ctrl-btn green" onclick="nextQuestion()">⏭️ Câu tiếp</button>
+      <button class="ctrl-btn blue" onclick="quickGenQuestion()">⚡ AI Sinh câu</button>
+      <button class="ctrl-btn gray" onclick="pauseGame()" id="pauseBtn">⏸️ Tạm dừng</button>
+      <button class="ctrl-btn red" onclick="confirmEndGame()">🏁 Kết thúc</button>
+    </div>
+  </div>
+</div>
+
+<!-- ANSWER REVEAL -->
+<div class="answer-reveal" id="answerReveal">
+  <div class="answer-card">
+    <div class="ans-label">✅ ĐÁP ÁN ĐÚNG</div>
+    <div class="ans-text" id="revealAnswer">A. ...</div>
+    <div class="ans-explain" id="revealExplain"></div>
+    <button class="btn-primary" style="margin-top:1rem;max-width:200px" onclick="closeAnswer()">Tiếp tục →</button>
+  </div>
+</div>
+
+<!-- RESULT SCREEN -->
+<div class="screen" id="result">
+  <div style="max-width:600px;width:100%">
+    <div class="result-fireworks" id="resultIcon">🎊</div>
+    <div class="result-title" id="resultTitle">CUỘC THI KẾT THÚC!</div>
+    <div class="winner-crown" id="winnerCrown" style="display:none">👑</div>
+    <div class="winner-name" id="winnerName"></div>
+    <div class="winner-badge" id="winnerBadge" style="display:none">🏆 VÔ ĐỊCH RUNG CHUÔNG VÀNG</div>
+    <div id="resultStats" style="color:var(--gray);font-size:0.9rem;margin:1rem 0"></div>
+    <div class="result-credits">
+      <div class="cr-name">📚 Chương trình Rung Chuông Vàng</div>
+      <div class="cr-info">✨ Thiết kế bởi Cô Huỳnh Thị Thuỳ Dương</div>
+      <div class="cr-info">🏫 THCS Lý Tự Trọng – Phường Long Hoa – Tây Ninh</div>
+    </div>
+    <div style="display:flex;gap:1rem;justify-content:center;margin-top:1.5rem;flex-wrap:wrap">
+      <button class="btn-primary" style="max-width:200px" onclick="showScreen('setup')">🔄 Chơi lại</button>
+      <button class="btn-secondary" onclick="showScreen('splash')">🏠 Trang chủ</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="mainModal">
+  <div class="modal-box">
+    <h3 id="modalTitle">Xác nhận</h3>
+    <p id="modalMsg"></p>
+    <div class="modal-actions">
+      <button class="btn-primary" id="modalOk" style="max-width:120px">Đồng ý</button>
+      <button class="btn-secondary" onclick="closeModal()">Hủy</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ===== DATA =====
+const CURRICULUM = {
+  6: {
+    "KHTN 6": ["Bài 1: Giới thiệu về Khoa học tự nhiên","Bài 2: An toàn trong phòng thực hành","Bài 3: Sử dụng kính lúp và kính hiển vi","Bài 4: Các phép đo","Bài 5: Chất và sự biến đổi của chất","Bài 6: Oxygen và không khí","Bài 7: Một số vật liệu thông dụng","Bài 8: Hỗn hợp","Bài 9: Tế bào – đơn vị cơ sở của sự sống","Bài 10: Từ tế bào đến cơ thể","Bài 11: Vi khuẩn","Bài 12: Nguyên sinh vật","Bài 13: Nấm","Bài 14: Thực vật","Bài 15: Động vật"],
+    "Ngữ văn 6": ["Bài 1: Thần thoại và truyền thuyết","Bài 2: Thơ","Bài 3: Ký và du ký","Bài 4: Văn bản nghị luận","Bài 5: Truyện ngắn","Bài 6: Thơ có yếu tố tự sự và miêu tả","Bài 7: Truyện cổ dân gian","Bài 8: Văn bản thông tin","Bài 9: Truyện – tiểu thuyết","Bài 10: Hồi ký và du ký"],
+    "Toán 6": ["Chương I: Số tự nhiên","Chương II: Số nguyên","Chương III: Số hữu tỉ – số thực","Chương IV: Thống kê và xác suất","Chương V: Hình học trực quan","Chương VI: Hình học phẳng"],
+    "Lịch sử & Địa lí 6": ["Bài 1: Lịch sử là gì?","Bài 2: Thời nguyên thủy","Bài 3: Xã hội cổ đại","Bài 4: Trung Quốc cổ đại","Bài 5: Ấn Độ cổ đại","Bài 6: Hy Lạp – La Mã cổ đại","Bài 7: Các quốc gia sơ kỳ ở Đông Nam Á","Bài 8: Vị trí địa lí VN","Bài 9: Địa hình VN","Bài 10: Khí hậu VN"],
+    "Tiếng Anh 6": ["Unit 1: My new school","Unit 2: My home","Unit 3: My friends","Unit 4: My neighbourhood","Unit 5: Natural wonders of Viet Nam","Unit 6: Our Tet holiday","Unit 7: Television","Unit 8: Sports and games","Unit 9: Cities of the world","Unit 10: Our houses in the future","Unit 11: Our greener world","Unit 12: Robots"],
+    "GDCD 6": ["Bài 1: Tự hào về truyền thống dân tộc","Bài 2: Yêu thương con người","Bài 3: Siêng năng, kiên trì","Bài 4: Tôn trọng sự thật","Bài 5: Tự lập","Bài 6: Nhà nước pháp quyền","Bài 7: Quyền và nghĩa vụ công dân"],
+    "Tin học 6": ["Chủ đề 1: Thế giới số","Chủ đề 2: Thông tin và dữ liệu","Chủ đề 3: Tổ chức lưu trữ","Chủ đề 4: Đạo đức, pháp luật và văn hóa","Chủ đề 5: Hướng nghiệp"],
+    "Công nghệ 6": ["Chủ đề 1: Nhà ở","Chủ đề 2: Trang phục","Chủ đề 3: Thực phẩm và dinh dưỡng"]
+  },
+  7: {
+    "KHTN 7": ["Bài 1: Nguyên tử – Sơ lược bảng tuần hoàn","Bài 2: Phân tử","Bài 3: Tốc độ","Bài 4: Âm thanh","Bài 5: Ánh sáng","Bài 6: Từ","Bài 7: Trao đổi chất và chuyển hóa năng lượng","Bài 8: Cảm ứng ở sinh vật","Bài 9: Sinh trưởng và phát triển","Bài 10: Sinh sản ở sinh vật","Bài 11: Di truyền"],
+    "Ngữ văn 7": ["Bài 1: Truyện ngắn và tiểu thuyết","Bài 2: Thơ bốn chữ, năm chữ","Bài 3: Truyện khoa học viễn tưởng","Bài 4: Nghị luận văn học","Bài 5: Văn bản thông tin","Bài 6: Thơ","Bài 7: Tục ngữ, ca dao","Bài 8: Nghị luận xã hội","Bài 9: Truyện","Bài 10: Văn bản nghị luận"],
+    "Toán 7": ["Chương I: Số hữu tỉ","Chương II: Số thực","Chương III: Góc và đường thẳng song song","Chương IV: Tam giác","Chương V: Thống kê","Chương VI: Biểu thức đại số"],
+    "Lịch sử & Địa lí 7": ["Bài 1: Tây Âu từ thế kỷ V đến thế kỷ XIV","Bài 2: Trung Quốc từ TK VII đến XIX","Bài 3: Đông Nam Á TK VII–XIX","Bài 4: Đại Việt thời Lý","Bài 5: Đại Việt thời Trần","Bài 6: Đại Việt thời Lê Sơ","Bài 7: Đại Việt TK XVI–XVIII","Bài 8: Châu Á","Bài 9: Châu Phi và châu Mỹ"],
+    "Tiếng Anh 7": ["Unit 1: Hobbies","Unit 2: Health","Unit 3: Community service","Unit 4: Music and arts","Unit 5: Food and drink","Unit 6: The first university in Viet Nam","Unit 7: Traffic","Unit 8: Films","Unit 9: Festivals around the world","Unit 10: Sources of energy","Unit 11: Travelling in the future","Unit 12: An overcrowded world"],
+    "GDCD 7": ["Bài 1: Học tập tự giác và tích cực","Bài 2: Quan tâm, cảm thông và chia sẻ","Bài 3: Học hỏi thầy cô và bạn bè","Bài 4: Giữ chữ tín","Bài 5: Bảo tồn di sản văn hóa","Bài 6: Quyền và nghĩa vụ của công dân"],
+    "Tin học 7": ["Chủ đề 1: Máy tính và xã hội","Chủ đề 2: Soạn thảo văn bản","Chủ đề 3: Bảng tính","Chủ đề 4: Mạng máy tính","Chủ đề 5: Thuật toán"],
+    "Công nghệ 7": ["Chủ đề 1: Trồng trọt","Chủ đề 2: Chăn nuôi","Chủ đề 3: Lâm nghiệp"]
+  },
+  8: {
+    "KHTN 8": ["Bài 1: Phản ứng hóa học","Bài 2: Một số phản ứng hóa học quan trọng","Bài 3: Khối lượng riêng và áp suất","Bài 4: Lực đẩy Archimedes","Bài 5: Chuyển động","Bài 6: Lực trong thực tiễn","Bài 7: Năng lượng và cuộc sống","Bài 8: Cơ thể người","Bài 9: Hệ vận động","Bài 10: Hệ tuần hoàn","Bài 11: Hệ hô hấp","Bài 12: Hệ tiêu hóa"],
+    "Ngữ văn 8": ["Bài 1: Câu chuyện của lịch sử","Bài 2: Vẻ đẹp cổ điển","Bài 3: Lời sông núi","Bài 4: Tiếng cười trào phúng","Bài 5: Những câu chuyện hài","Bài 6: Chân dung cuộc sống","Bài 7: Tin yêu và ước vọng","Bài 8: Nhà văn và trang viết","Bài 9: Hòa điệu với tự nhiên","Bài 10: Cười mà suy ngẫm"],
+    "Toán 8": ["Chương I: Đa thức","Chương II: Phân thức đại số","Chương III: Hàm số và đồ thị","Chương IV: Hình học","Chương V: Phương trình bậc nhất một ẩn","Chương VI: Bất phương trình bậc nhất"],
+    "Lịch sử & Địa lí 8": ["Bài 1: Cách mạng tư sản Anh và Pháp","Bài 2: Cách mạng công nghiệp","Bài 3: Chủ nghĩa tư bản TK XIX","Bài 4: Châu Á TK XVIII–XIX","Bài 5: VN nửa đầu TK XIX","Bài 6: Cuộc kháng chiến chống Pháp","Bài 7: Tự nhiên Đông Nam Á","Bài 8: Kinh tế xã hội Đông Nam Á"],
+    "Tiếng Anh 8": ["Unit 1: Leisure activities","Unit 2: Life in the countryside","Unit 3: Teenagers","Unit 4: Our customs and traditions","Unit 5: Technology","Unit 6: Health","Unit 7: Environmental protection","Unit 8: English-speaking countries","Unit 9: Natural disasters","Unit 10: Communication","Unit 11: Science and technology","Unit 12: Life on other planets"],
+    "GDCD 8": ["Bài 1: Tôn trọng sự đa dạng của các dân tộc","Bài 2: Tôn trọng quyền con người","Bài 3: Lao động cần cù, sáng tạo","Bài 4: Bảo vệ lẽ phải","Bài 5: Phòng chống bạo lực gia đình","Bài 6: Quản lý tiền","Bài 7: Phòng chống tệ nạn xã hội"],
+    "Tin học 8": ["Chủ đề 1: Thông tin và học hỏi","Chủ đề 2: Tổ chức và lưu trữ dữ liệu","Chủ đề 3: Đạo đức và pháp luật","Chủ đề 4: Lập trình Scratch","Chủ đề 5: Python cơ bản"],
+    "Công nghệ 8": ["Chủ đề 1: Vẽ kỹ thuật","Chủ đề 2: Cơ khí","Chủ đề 3: Kỹ thuật điện"]
+  },
+  9: {
+    "KHTN 9": ["Bài 1: Điện trở – Định luật Ohm","Bài 2: Đoạn mạch nối tiếp và song song","Bài 3: Công suất điện","Bài 4: Từ trường","Bài 5: Cảm ứng điện từ","Bài 6: Quang học","Bài 7: Năng lượng hạt nhân","Bài 8: Di truyền học Mendel","Bài 9: Đột biến","Bài 10: Tiến hóa","Bài 11: Sinh thái học","Bài 12: Bảo vệ môi trường"],
+    "Ngữ văn 9": ["Bài 1: Thơ và truyện thơ dân gian","Bài 2: Truyện Kiều","Bài 3: Làng quê thương nhớ","Bài 4: Khúc nhạc tâm hồn","Bài 5: Những cảnh đời thường","Bài 6: Lẽ ghét thương","Bài 7: Thế sự và lòng người","Bài 8: Con đường phía trước","Bài 9: Hành trình","Bài 10: Chọn nghề"],
+    "Toán 9": ["Chương I: Căn bậc hai và căn bậc ba","Chương II: Hàm số bậc nhất","Chương III: Hệ hai phương trình","Chương IV: Hàm số bậc hai","Chương V: Đường tròn","Chương VI: Góc với đường tròn","Chương VII: Hình trụ, hình nón, hình cầu"],
+    "Lịch sử & Địa lí 9": ["Bài 1: Thế giới sau Chiến tranh thế giới II","Bài 2: Chiến tranh lạnh","Bài 3: Trật tự thế giới mới","Bài 4: VN 1945–1954","Bài 5: VN 1954–1975","Bài 6: VN 1975 đến nay","Bài 7: Địa lí VN – Dân cư","Bài 8: Kinh tế VN","Bài 9: Các vùng kinh tế VN"],
+    "Tiếng Anh 9": ["Unit 1: Local environment","Unit 2: City life","Unit 3: Teen stress and pressure","Unit 4: Life in the past","Unit 5: Wonders of Viet Nam","Unit 6: Viet Nam: then and now","Unit 7: Recipes and eating habits","Unit 8: Tourism","Unit 9: English in the world","Unit 10: Space travel","Unit 11: Changing roles in society","Unit 12: My future career"],
+    "GDCD 9": ["Bài 1: Sống có lý tưởng","Bài 2: Khoan dung","Bài 3: Dân chủ và kỷ luật","Bài 4: Hòa bình và hữu nghị","Bài 5: Hợp tác","Bài 6: Năng động và sáng tạo","Bài 7: Quyền và nghĩa vụ công dân"],
+    "Tin học 9": ["Chủ đề 1: Công dân số","Chủ đề 2: Lập trình Python nâng cao","Chủ đề 3: Cơ sở dữ liệu","Chủ đề 4: Mạng và Internet","Chủ đề 5: Hướng nghiệp CNTT"],
+    "Công nghệ 9": ["Chủ đề 1: Lắp đặt điện","Chủ đề 2: Thiết bị điện dân dụng","Chủ đề 3: Nghề điện"]
+  }
+};
+
+const PROVINCES = [
+  {name:"Hà Nội", merged:"Không sáp nhập", old:["Hà Nội"]},
+  {name:"Huế", merged:"Không sáp nhập", old:["Huế","Thừa Thiên Huế"]},
+  {name:"Cao Bằng", merged:"Không sáp nhập", old:["Cao Bằng"]},
+  {name:"Điện Biên", merged:"Không sáp nhập", old:["Điện Biên"]},
+  {name:"Hà Tĩnh", merged:"Không sáp nhập", old:["Hà Tĩnh"]},
+  {name:"Lai Châu", merged:"Không sáp nhập", old:["Lai Châu"]},
+  {name:"Lạng Sơn", merged:"Không sáp nhập", old:["Lạng Sơn"]},
+  {name:"Nghệ An", merged:"Không sáp nhập", old:["Nghệ An"]},
+  {name:"Quảng Ninh", merged:"Không sáp nhập", old:["Quảng Ninh"]},
+  {name:"Sơn La", merged:"Không sáp nhập", old:["Sơn La"]},
+  {name:"Thanh Hóa", merged:"Không sáp nhập", old:["Thanh Hóa"]},
+  {name:"TP. Hồ Chí Minh", merged:"TP.HCM + Bình Dương + Bà Rịa–Vũng Tàu", old:["TP. Hồ Chí Minh","Bình Dương","Bà Rịa Vũng Tàu"]},
+  {name:"Hải Phòng", merged:"Hải Phòng + Hải Dương", old:["Hải Phòng","Hải Dương"]},
+  {name:"Đà Nẵng", merged:"Đà Nẵng + Quảng Nam", old:["Đà Nẵng","Quảng Nam"]},
+  {name:"Cần Thơ", merged:"Cần Thơ + Hậu Giang + Sóc Trăng", old:["Cần Thơ","Hậu Giang","Sóc Trăng"]},
+  {name:"Tuyên Quang", merged:"Tuyên Quang + Hà Giang", old:["Tuyên Quang","Hà Giang"]},
+  {name:"Lào Cai", merged:"Lào Cai + Yên Bái", old:["Lào Cai","Yên Bái"]},
+  {name:"Thái Nguyên", merged:"Thái Nguyên + Bắc Kạn", old:["Thái Nguyên","Bắc Kạn"]},
+  {name:"Phú Thọ", merged:"Phú Thọ + Hòa Bình + Vĩnh Phúc", old:["Phú Thọ","Hòa Bình","Vĩnh Phúc"]},
+  {name:"Bắc Ninh", merged:"Bắc Ninh + Bắc Giang", old:["Bắc Ninh","Bắc Giang"]},
+  {name:"Hưng Yên", merged:"Hưng Yên + Thái Bình", old:["Hưng Yên","Thái Bình"]},
+  {name:"Ninh Bình", merged:"Ninh Bình + Hà Nam + Nam Định", old:["Ninh Bình","Hà Nam","Nam Định"]},
+  {name:"Quảng Trị", merged:"Quảng Trị + Quảng Bình", old:["Quảng Trị","Quảng Bình"]},
+  {name:"Quảng Ngãi", merged:"Quảng Ngãi + Kon Tum", old:["Quảng Ngãi","Kon Tum"]},
+  {name:"Gia Lai", merged:"Gia Lai + Bình Định", old:["Gia Lai","Bình Định"]},
+  {name:"Khánh Hòa", merged:"Khánh Hòa + Phú Yên + Ninh Thuận", old:["Khánh Hòa","Phú Yên","Ninh Thuận"]},
+  {name:"Đắk Lắk", merged:"Đắk Lắk + Đắk Nông", old:["Đắk Lắk","Đắk Nông"]},
+  {name:"Lâm Đồng", merged:"Lâm Đồng + Bình Thuận + Đắk Nông", old:["Lâm Đồng","Bình Thuận"]},
+  {name:"Đồng Nai", merged:"Đồng Nai + Bình Phước", old:["Đồng Nai","Bình Phước"]},
+  {name:"Tây Ninh", merged:"Tây Ninh + Long An", old:["Tây Ninh","Long An"]},
+  {name:"An Giang", merged:"An Giang + Kiên Giang", old:["An Giang","Kiên Giang"]},
+  {name:"Đồng Tháp", merged:"Đồng Tháp + Tiền Giang", old:["Đồng Tháp","Tiền Giang"]},
+  {name:"Vĩnh Long", merged:"Vĩnh Long + Bến Tre + Trà Vinh", old:["Vĩnh Long","Bến Tre","Trà Vinh"]},
+  {name:"Cà Mau", merged:"Cà Mau + Bạc Liêu", old:["Cà Mau","Bạc Liêu"]}
+];
+
+// ===== STATE =====
+let state = {
+  grade: 6, selectedSubjects: [], selectedLessons: [],
+  numQ: 15, timePerQ: 30, gameMode: 'eliminate',
+  studentCount: 35, apiKey: '',
+  sloganEnabled: true, localMode: false, selectedProvince: null,
+  questions: [], currentQ: 0,
+  students: [], timerInterval: null, timeLeft: 30,
+  paused: false, gameActive: false,
+  usedSlogans: []
+};
+
+// ===== AUDIO ENGINE =====
+let audioCtx = null;
+function getAudio() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  return audioCtx;
+}
+function playTone(freq, type='sine', dur=0.3, vol=0.3, delay=0) {
+  try {
+    const ctx = getAudio();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.type = type; osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0, ctx.currentTime+delay);
+    gain.gain.linearRampToValueAtTime(vol, ctx.currentTime+delay+0.02);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime+delay+dur);
+    osc.start(ctx.currentTime+delay);
+    osc.stop(ctx.currentTime+delay+dur+0.05);
+  } catch(e){}
+}
+function playCorrect() {
+  playTone(523, 'sine', 0.15, 0.35);
+  playTone(659, 'sine', 0.15, 0.35, 0.15);
+  playTone(784, 'sine', 0.3, 0.35, 0.3);
+}
+function playWrong() {
+  playTone(200, 'sawtooth', 0.4, 0.3);
+  playTone(150, 'sawtooth', 0.3, 0.3, 0.2);
+}
+function playTimeout() {
+  for(let i=0;i<3;i++) playTone(300+i*50, 'square', 0.15, 0.2, i*0.15);
+}
+function playEliminate() {
+  playTone(400, 'sawtooth', 0.1, 0.25);
+  playTone(300, 'sawtooth', 0.1, 0.25, 0.1);
+  playTone(200, 'sawtooth', 0.2, 0.25, 0.2);
+}
+function playVictory() {
+  const notes = [523,659,784,1047,784,1047,1175,1319];
+  notes.forEach((f,i) => playTone(f,'sine',0.25,0.4,i*0.15));
+}
+function playBell() {
+  playTone(880, 'sine', 0.5, 0.5);
+  playTone(1100, 'sine', 0.3, 0.3, 0.1);
+}
+function playCountdownBeep() {
+  playTone(440, 'square', 0.1, 0.2);
+}
+
+// ===== SCREEN MANAGEMENT =====
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if (id === 'setup') { refreshSetupUI(); bgMusicPlaying = false; stopBgMusic(); }
+}
+
+// ===== SETUP UI =====
+function refreshSetupUI() {
+  renderSubjects();
+  renderLessons();
+  renderProvinces();
+}
+
+function switchTab(tabId) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+  event.target.classList.add('active');
+  if (tabId === 'tab-preview') renderPreview();
+}
+
+function selectGrade(g) {
+  state.grade = g;
+  document.querySelectorAll('.grade-btn').forEach(b => {
+    b.classList.toggle('active', parseInt(b.dataset.grade) === g);
+  });
+  state.selectedSubjects = [];
+  state.selectedLessons = [];
+  renderSubjects();
+  renderLessons();
+}
+
+function renderSubjects() {
+  const grid = document.getElementById('subjectGrid');
+  const subjects = Object.keys(CURRICULUM[state.grade]);
+  grid.innerHTML = subjects.map((s,i) => `
+    <div class="subject-cb ${state.selectedSubjects.includes(s)?'selected':''}" 
+         data-subj="${i}" onclick="toggleSubjectByIndex(${i})">
+      ${s}
+    </div>`).join('');
+  // store subjects list for index lookup
+  grid._subjects = subjects;
+}
+
+function toggleSubjectByIndex(idx) {
+  const grid = document.getElementById('subjectGrid');
+  const subjects = Object.keys(CURRICULUM[state.grade]);
+  const subj = subjects[idx];
+  if (!subj) return;
+  const el = grid.querySelector(`[data-subj="${idx}"]`);
+  const pos = state.selectedSubjects.indexOf(subj);
+  if (pos > -1) {
+    state.selectedSubjects.splice(pos, 1);
+    if (el) el.classList.remove('selected');
+    state.selectedLessons = state.selectedLessons.filter(l =>
+      !CURRICULUM[state.grade][subj].includes(l));
+  } else {
+    state.selectedSubjects.push(subj);
+    if (el) el.classList.add('selected');
+  }
+  renderLessons();
+}
+
+function renderLessons() {
+  const list = document.getElementById('lessonList');
+  if (state.selectedSubjects.length === 0) {
+    list.innerHTML = '<div style="color:var(--gray);font-size:0.85rem;padding:0.5rem">Chọn môn học để xem bài học...</div>';
+    return;
+  }
+  let html = '';
+  state.selectedSubjects.forEach(subj => {
+    const lessons = CURRICULUM[state.grade][subj] || [];
+    html += `<div style="color:var(--gold);font-size:0.75rem;font-weight:800;margin:0.5rem 0 0.3rem;text-transform:uppercase;letter-spacing:1px">${subj}</div>`;
+    html += lessons.map((l,i) => `
+      <div class="lesson-item ${state.selectedLessons.includes(l)?'selected':''}" 
+           data-subj="${encodeURIComponent(subj)}" data-idx="${i}"
+           onclick="toggleLessonByIndex('${encodeURIComponent(subj)}',${i},this)">
+        <div class="lesson-check">${state.selectedLessons.includes(l)?'✓':''}</div>
+        ${l}
+      </div>`).join('');
+  });
+  list.innerHTML = html;
+}
+
+function toggleLessonByIndex(subjEnc, idx, el) {
+  const subj = decodeURIComponent(subjEnc);
+  const lessons = CURRICULUM[state.grade][subj] || [];
+  const lesson = lessons[idx];
+  if (!lesson) return;
+  const pos = state.selectedLessons.indexOf(lesson);
+  if (pos > -1) {
+    state.selectedLessons.splice(pos, 1);
+    el.classList.remove('selected');
+    el.querySelector('.lesson-check').textContent = '';
+  } else {
+    state.selectedLessons.push(lesson);
+    el.classList.add('selected');
+    el.querySelector('.lesson-check').textContent = '✓';
+  }
+}
+
+function selectAllLessons() {
+  state.selectedLessons = [];
+  state.selectedSubjects.forEach(s => {
+    state.selectedLessons.push(...(CURRICULUM[state.grade][s] || []));
+  });
+  renderLessons();
+}
+
+function updateDifficulty() {
+  const nb = parseInt(document.getElementById('nb-range').value);
+  const th = parseInt(document.getElementById('th-range').value);
+  const vd = parseInt(document.getElementById('vd-range').value);
+  document.getElementById('nb-val').textContent = nb;
+  document.getElementById('th-val').textContent = th;
+  document.getElementById('vd-val').textContent = vd;
+  const total = nb + th + vd;
+  document.getElementById('diffTotal').textContent = `Tổng: ${total}%`;
+  document.getElementById('diffTotal').style.color = total === 100 ? 'var(--correct)' : 'var(--wrong)';
+}
+
+function toggleApiKey() {
+  const inp = document.getElementById('apiKey');
+  inp.type = inp.type === 'password' ? 'text' : 'password';
+}
+
+async function testApiKey() {
+  const key = document.getElementById('apiKey').value.trim();
+  if (!key) { showToast('⚠️ Vui lòng nhập API Key'); return; }
+  state.apiKey = key;
+  document.getElementById('apiStatusText').textContent = 'Đang kiểm tra...';
+  document.getElementById('apiStatus').className = 'status-dot';
+  try {
+    const res = await callAI([{role:'user',content:'Respond with exactly: OK'}], 'Respond with exactly: OK', 50, key);
+    document.getElementById('apiStatus').className = 'status-dot ok';
+    document.getElementById('apiStatusText').textContent = '✅ Kết nối thành công!';
+  } catch(e) {
+    document.getElementById('apiStatus').className = 'status-dot err';
+    document.getElementById('apiStatusText').textContent = '❌ Lỗi: ' + (e.message||'Kiểm tra lại key');
+  }
+}
+
+
+// ===== BACKGROUND MUSIC ENGINE =====
+let bgMusicNodes = null;
+let bgMusicGain = null;
+let bgMusicPlaying = false;
+
+function createBgMusic() {
+  try {
+    const ctx = getAudio();
+    // Stop existing
+    stopBgMusic();
+    
+    const masterGain = ctx.createGain();
+    masterGain.gain.setValueAtTime(0.08, ctx.currentTime);
+    masterGain.connect(ctx.destination);
+    bgMusicGain = masterGain;
+
+    // Melody notes (pentatonic scale - cheerful)
+    const melodyNotes = [523, 587, 659, 784, 880, 784, 659, 587, 523, 493, 440, 493, 523, 587, 659, 523];
+    const bassNotes   = [131, 131, 165, 165, 196, 196, 165, 165];
+    const tempo = 0.45; // seconds per beat
+
+    let melodyNodes = [];
+    let bassNodes = [];
+
+    function scheduleMelody(startTime) {
+      melodyNotes.forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.connect(g); g.connect(masterGain);
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        const t = startTime + i * tempo;
+        g.gain.setValueAtTime(0, t);
+        g.gain.linearRampToValueAtTime(0.6, t + 0.04);
+        g.gain.exponentialRampToValueAtTime(0.001, t + tempo * 0.85);
+        osc.start(t); osc.stop(t + tempo);
+        melodyNodes.push(osc);
+      });
+    }
+
+    function scheduleBass(startTime) {
+      bassNotes.forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.connect(g); g.connect(masterGain);
+        osc.type = 'triangle';
+        osc.frequency.value = freq;
+        const t = startTime + i * tempo * 2;
+        g.gain.setValueAtTime(0, t);
+        g.gain.linearRampToValueAtTime(0.4, t + 0.05);
+        g.gain.exponentialRampToValueAtTime(0.001, t + tempo * 1.8);
+        osc.start(t); osc.stop(t + tempo * 2);
+        bassNodes.push(osc);
+      });
+    }
+
+    // Schedule looping
+    const loopDuration = melodyNotes.length * tempo;
+    let loopStart = ctx.currentTime + 0.1;
+    
+    function scheduleLoop() {
+      if (!bgMusicPlaying) return;
+      scheduleMelody(loopStart);
+      scheduleBass(loopStart);
+      loopStart += loopDuration;
+      setTimeout(scheduleLoop, (loopDuration - 1) * 1000);
+    }
+    scheduleLoop();
+    bgMusicNodes = { masterGain, melodyNodes, bassNodes };
+  } catch(e) { console.error('BgMusic error:', e); }
+}
+
+function stopBgMusic() {
+  try {
+    if (bgMusicGain) {
+      bgMusicGain.gain.exponentialRampToValueAtTime(0.001, getAudio().currentTime + 0.5);
+    }
+  } catch(e) {}
+  bgMusicNodes = null;
+  bgMusicGain = null;
+}
+
+function toggleBgMusic() {
+  bgMusicPlaying = !bgMusicPlaying;
+  const btn = document.getElementById('musicToggleBtn');
+  const label = document.getElementById('musicLabel');
+  if (bgMusicPlaying) {
+    createBgMusic();
+    btn.classList.add('playing');
+    label.textContent = 'Nhạc nền: BẬT';
+  } else {
+    stopBgMusic();
+    btn.classList.remove('playing');
+    label.textContent = 'Nhạc nền: TẮT';
+  }
+}
+
+function pauseBgMusic() {
+  if (bgMusicPlaying && bgMusicGain) {
+    try { bgMusicGain.gain.exponentialRampToValueAtTime(0.001, getAudio().currentTime + 0.3); } catch(e){}
+  }
+}
+
+function resumeBgMusic() {
+  if (bgMusicPlaying) {
+    if (bgMusicGain) {
+      try { bgMusicGain.gain.linearRampToValueAtTime(0.08, getAudio().currentTime + 0.3); } catch(e){}
+    } else { createBgMusic(); }
+  }
+}
+
+// ===== AI API =====
+async function callAI(messages, systemPrompt, maxTokens=2000, key=null) {
+  const apiKey = key || state.apiKey;
+  if (!apiKey) throw new Error('Chưa nhập API Key');
+  const res = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({
+      model: 'claude-sonnet-4-20250514',
+      max_tokens: maxTokens,
+      system: systemPrompt,
+      messages
+    })
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error?.message || `HTTP ${res.status}`);
+  }
+  const data = await res.json();
+  return data.content[0].text;
+}
+
+async function generateQuestions() {
+  const key = document.getElementById('apiKey').value.trim();
+  if (!key) { showToast('⚠️ Vui lòng nhập API Key ở tab AI Câu hỏi'); switchTab('tab-ai'); return; }
+  state.apiKey = key;
+
+  if (state.selectedSubjects.length === 0) { showToast('⚠️ Chọn ít nhất một môn học'); return; }
+  const lessons = state.selectedLessons.length > 0 ? state.selectedLessons : 
+    state.selectedSubjects.flatMap(s => (CURRICULUM[state.grade][s]||[]).slice(0,3));
+
+  const numQ = parseInt(document.getElementById('numQuestions').value);
+  state.numQ = numQ;
+
+  const btn = document.getElementById('genBtn');
+  btn.disabled = true; btn.textContent = '⏳ Đang sinh câu hỏi...';
+  document.getElementById('genBar').style.display = 'block';
+  document.getElementById('genFill').style.width = '0%';
+  
+  const nb = document.getElementById('nb-range')?.value || 40;
+  const th = document.getElementById('th-range')?.value || 40;
+  const vd = document.getElementById('vd-range')?.value || 20;
+  const tone = document.getElementById('qTone').value;
+  const qtype = document.getElementById('qType').value;
+  const sloganOn = document.getElementById('sloganToggle').classList.contains('on');
+  const sloganStyle = document.getElementById('sloganStyle').value;
+  
+  const localInfo = state.localMode && state.selectedProvince ? 
+    `\nLỒNG GHÉP ĐỊA PHƯƠNG: Tỉnh ${state.selectedProvince.name} (${state.selectedProvince.merged}). Mức độ lồng ghép: ${document.getElementById('localIntensity')?.value||'medium'}. Khoảng 30-40% câu hỏi nên liên hệ đặc điểm địa phương này.` : '';
+
+  const lessonsStr = lessons.slice(0,8).join(', ');
+  const batchSize = 5;
+  const batches = Math.ceil(numQ / batchSize);
+  
+  state.questions = [];
+
+  function tryRepairJSON(raw) {
+    let t = raw.replace(/```json|```/g,'').trim();
+    const s = t.indexOf('{"questions"');
+    if (s > 0) t = t.slice(s);
+    if (!t.endsWith(']}')) {
+      const last = t.lastIndexOf('},');
+      if (last > 0) t = t.slice(0, last+1) + ']}';
+      else { const lb = t.lastIndexOf('}'); if (lb>0) t = t.slice(0,lb+1)+']}'; }
+    }
+    return t;
+  }
+  
+  for (let b = 0; b < batches; b++) {
+    const remaining = Math.min(batchSize, numQ - b*batchSize);
+    document.getElementById('genStatus').textContent = `🤖 Đang sinh batch ${b+1}/${batches} (${remaining} câu)...`;
+    document.getElementById('genFill').style.width = `${(b/batches)*80}%`;
+    
+    const sloganInstruction = sloganOn ? `
+Mỗi câu hỏi phải có thêm field "slogan": một câu ngắn (tối đa 12 từ) phong cách ${sloganStyle}, có 1-2 emoji, dùng làm lời dẫn hấp dẫn trước câu hỏi. Slogan phải khác nhau và phù hợp ngữ cảnh câu hỏi.` : '';
+
+    const systemPrompt = `Bạn là chuyên gia soạn đề thi Rung Chuông Vàng cho học sinh THCS Việt Nam.
+Chương trình: SGK Kết Nối Tri Thức với Cuộc Sống.
+Trả về THUẦN TÚY JSON, không markdown, không giải thích nào khác.${localInfo}`;
+
+    const userMsg = `Sinh ${remaining} câu hỏi cho Lớp ${state.grade}, các môn/bài: ${lessonsStr}.
+Phân bổ độ khó: ${nb}% nhận biết, ${th}% thông hiểu, ${vd}% vận dụng.
+Loại câu: ${qtype==='true_false'?'Đúng/Sai':qtype==='mixed'?'Hỗn hợp trắc nghiệm và Đúng/Sai':'Trắc nghiệm 4 đáp án'}.
+Phong cách: ${tone==='fun'?'gần gũi, vui vẻ, phù hợp học sinh':tone==='challenge'?'thách thức cao, đòi hỏi tư duy':'học thuật chuẩn mực'}.
+Đáp án phải chính xác 100%. Câu nhiễu phải hợp lý.${sloganInstruction}
+
+FORMAT JSON BẮT BUỘC:
+{"questions":[{"id":1,"type":"multiple_choice","level":"nhan_biet","lesson":"tên bài","question":"nội dung câu","options":{"A":"...","B":"...","C":"...","D":"..."},"correct":"A","explanation":"giải thích","slogan":"slogan nếu có"}]}`;
+
+    try {
+      const raw = await callAI([{role:'user',content:userMsg}], systemPrompt, 4000);
+      let parsed = null;
+      try { parsed = JSON.parse(raw.replace(/```json|```/g,'').trim()); }
+      catch(e1) {
+        try { parsed = JSON.parse(tryRepairJSON(raw)); }
+        catch(e2) { showToast(`⚠️ Batch ${b+1}: lỗi JSON, bỏ qua`); continue; }
+      }
+      if (parsed?.questions?.length) {
+        state.questions.push(...parsed.questions);
+        document.getElementById('genStatus').textContent = `✅ Đã sinh được ${state.questions.length} câu...`;
+      }
+    } catch(e) {
+      if (e.message.includes('429')) {
+        showToast('⏳ API bận, thử lại sau 10 giây...');
+        await new Promise(r=>setTimeout(r,10000)); b--; continue;
+      }
+      showToast(`⚠️ Batch ${b+1}: ${e.message}`);
+    }
+    await new Promise(r => setTimeout(r, 1000));
+  }
+
+  document.getElementById('genFill').style.width = '100%';
+  document.getElementById('genStatus').textContent = `✅ Sinh xong ${state.questions.length} câu hỏi!`;
+  btn.disabled = false; btn.textContent = '🤖 SINH LẠI CÂU HỎI';
+  
+  renderQPreview();
+  renderPreview();
+  showToast(`✅ Đã sinh ${state.questions.length} câu hỏi thành công!`);
+  playCorrect();
+}
+
+function renderQPreview() {
+  const area = document.getElementById('qPreviewArea');
+  if (!state.questions.length) { area.innerHTML = ''; return; }
+  area.innerHTML = `<div style="margin-top:1rem">
+    ${state.questions.slice(0,3).map((q,i) => `
+      <div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,215,0,0.2);border-radius:10px;padding:0.8rem;margin-bottom:0.5rem">
+        <div style="font-size:0.75rem;color:var(--gray);margin-bottom:0.3rem">Câu ${i+1} · ${q.lesson||''} · <span class="q-level-badge ${q.level?"level-"+q.level:""}" style="padding:0.1rem 0.5rem">${q.level||""}</span></div>
+        <div style="font-size:0.88rem;font-weight:700">${q.question}</div>
+        ${q.slogan ? `<div style="font-size:0.75rem;color:var(--gold-light);margin-top:0.3rem;font-style:italic">"${q.slogan}"</div>` : ''}
+        <div style="color:var(--correct);font-size:0.8rem;margin-top:0.3rem">✅ ${q.correct}: ${q.options?.[q.correct]||''}</div>
+      </div>`).join('')}
+    ${state.questions.length > 3 ? `<div style="color:var(--gray);font-size:0.8rem;text-align:center">... và ${state.questions.length-3} câu nữa</div>` : ''}
+  </div>`;
+}
+
+function renderPreview() {
+  document.getElementById('previewCount').textContent = state.questions.length;
+  const list = document.getElementById('previewList');
+  if (!state.questions.length) {
+    list.innerHTML = '<div style="color:var(--gray);font-size:0.85rem;padding:1rem">Chưa có câu hỏi. Hãy sinh câu hỏi bằng AI.</div>';
+    return;
+  }
+  list.innerHTML = state.questions.map((q,i) => `
+    <div style="border:1px solid rgba(255,215,0,0.15);border-radius:10px;padding:0.8rem;margin-bottom:0.6rem">
+      <div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:0.4rem">
+        <span style="color:var(--gray);font-size:0.75rem">Câu ${i+1} · ${q.lesson||''}</span>
+        <span class="q-level-badge ${q.level?'level-'+q.level:''}" style="padding:0.1rem 0.5rem;font-size:0.7rem">${q.level||''}</span>
+      </div>
+      <div style="font-weight:700;font-size:0.9rem;margin-bottom:0.4rem">${q.question}</div>
+      ${q.options ? Object.entries(q.options).map(([k,v])=>`
+        <div style="font-size:0.8rem;color:${k===q.correct?'var(--correct)':'var(--gray)'};padding:0.2rem 0">
+          ${k===q.correct?'✅':'⬜'} ${k}. ${v}
+        </div>`).join('') : ''}
+      ${q.slogan?`<div style="font-size:0.75rem;color:var(--gold-light);margin-top:0.3rem;font-style:italic">"${q.slogan}"</div>`:''}
+    </div>`).join('');
+}
+
+// ===== PROVINCE =====
+function renderProvinces() {
+  const grid = document.getElementById('provinceGrid');
+  if (!grid) return;
+  renderProvincesFiltered('');
+}
+
+function renderProvincesFiltered(search) {
+  const grid = document.getElementById('provinceGrid');
+  const filtered = search ? PROVINCES.filter(p => 
+    p.name.toLowerCase().includes(search.toLowerCase()) ||
+    p.old.some(o => o.toLowerCase().includes(search.toLowerCase()))
+  ) : PROVINCES;
+  grid.innerHTML = filtered.map(p => `
+    <div class="province-item ${state.selectedProvince?.name===p.name?'selected':''}" 
+         onclick="selectProvince('${p.name}')">
+      <div style="font-weight:700">${p.name}</div>
+      <div class="merged-from">${p.merged}</div>
+    </div>`).join('');
+}
+
+function filterProvinces() {
+  renderProvincesFiltered(document.getElementById('provinceSearch').value);
+}
+
+function selectProvince(name) {
+  state.selectedProvince = PROVINCES.find(p => p.name === name);
+  renderProvincesFiltered(document.getElementById('provinceSearch')?.value||'');
+  const badge = document.getElementById('localBadge');
+  if (badge) { badge.style.display='inline'; badge.textContent=`🗺️ ${name} Edition`; }
+}
+
+function toggleLocalMode() {
+  state.localMode = !state.localMode;
+  document.getElementById('localToggle').classList.toggle('on', state.localMode);
+  document.getElementById('localConfig').style.display = state.localMode ? 'block' : 'none';
+  if (state.localMode) renderProvinces();
+}
+
+// ===== COMPETITION =====
+function startCompetition() {
+  const config = {
+    numQ: parseInt(document.getElementById('numQuestions').value),
+    timePerQ: parseInt(document.getElementById('timePerQ').value),
+    gameMode: document.getElementById('gameMode').value,
+    studentCount: parseInt(document.getElementById('studentCount').value)
+  };
+  
+  if (!state.questions.length) {
+    showModal('⚠️ Chưa có câu hỏi', 'Bạn chưa sinh câu hỏi. Vào tab AI Câu hỏi để sinh câu hỏi trước?', 
+      () => { closeModal(); switchTab('tab-ai'); });
+    return;
+  }
+
+  Object.assign(state, config);
+  state.currentQ = 0;
+  state.gameActive = true;
+  state.paused = false;
+  state.usedSlogans = [];
+  
+  // Init students
+  state.students = Array.from({length: state.studentCount}, (_,i) => ({
+    num: i+1, alive: true, lives: 3, score: 0
+  }));
+
+  // Update header
+  document.getElementById('compSubInfo').textContent = 
+    `Lớp ${state.grade} · ${state.selectedSubjects.join(', ')}${state.selectedProvince&&state.localMode?' · 🗺️ '+state.selectedProvince.name:''}`;
+  document.getElementById('qTotal').textContent = Math.min(state.numQ, state.questions.length);
+  
+  renderStudentsGrid();
+  showScreen('competition');
+  
+  if (state.localMode && state.selectedProvince) {
+    document.getElementById('localModeBadge').innerHTML = 
+      `<span style="background:linear-gradient(135deg,var(--gold),#FF8C00);color:var(--navy);padding:0.2rem 0.6rem;border-radius:20px;font-size:0.72rem;font-weight:800">🗺️ ${state.selectedProvince.name} Edition</span>`;
+  }
+
+  playBell();
+  setTimeout(() => loadQuestion(0), 1000);
+}
+
+function renderStudentsGrid() {
+  const grid = document.getElementById('studentsGrid');
+  grid.innerHTML = state.students.map(s => `
+    <div class="student-box${s.alive?'':' eliminated'}" id="sb-${s.num}" onclick="toggleStudent(${s.num})" title="HS số ${s.num}">
+      ${!s.alive ? '<span class="x-mark">✗</span>' : s.num}
+    </div>`).join('');
+  updatePanelStats();
+}
+
+function updatePanelStats() {
+  const alive = state.students.filter(s=>s.alive).length;
+  document.getElementById('panelRemain').textContent = alive;
+  document.getElementById('panelTotal').textContent = state.studentCount;
+  document.getElementById('remainCount').textContent = alive;
+}
+
+function toggleStudent(num) {
+  const s = state.students.find(s=>s.num===num);
+  if (!s) return;
+  s.alive = !s.alive;
+  const box = document.getElementById(`sb-${num}`);
+  if (!s.alive) {
+    box.classList.add('eliminated');
+    box.innerHTML = '<span class="x-mark">✗</span>';
+    playEliminate();
+  } else {
+    box.classList.remove('eliminated');
+    box.textContent = num;
+  }
+  updatePanelStats();
+}
+
+function loadQuestion(idx) {
+  if (idx >= state.questions.length || idx >= state.numQ) { endGame(); return; }
+  state.currentQ = idx;
+  const q = state.questions[idx];
+  
+  document.getElementById('qCurrent').textContent = idx + 1;
+  document.getElementById('qNumber').textContent = `Câu hỏi ${idx+1} / ${Math.min(state.numQ, state.questions.length)}`;
+  document.getElementById('qText').textContent = q.question;
+  
+  const levelNames = {nhan_biet:'Nhận biết',thong_hieu:'Thông hiểu',van_dung:'Vận dụng'};
+  const lvl = q.level||''; document.getElementById('qLevelBadge').innerHTML = lvl ? `<span class="q-level-badge level-${lvl}">${levelNames[lvl]||lvl}</span>` : '';
+
+  // Show slogan
+  if (q.slogan) {
+    document.getElementById('sloganBanner').textContent = q.slogan;
+  } else {
+    document.getElementById('sloganBanner').textContent = getDefaultSlogan(q, idx);
+  }
+  
+  // Options
+  const optGrid = document.getElementById('optionsGrid');
+  if (q.options && Object.keys(q.options).length > 0) {
+    optGrid.style.display = 'grid';
+    optGrid.innerHTML = Object.entries(q.options).map(([k,v]) => `
+      <button class="option-btn" id="opt-${k}">
+        <span class="opt-key">${k}</span>${v}
+      </button>`).join('');
+  } else {
+    optGrid.style.display = 'none';
+    optGrid.innerHTML = '';
+  }
+
+  document.getElementById('answerReveal').classList.remove('show');
+  document.getElementById('gameStatus').textContent = '⏳ Đang đếm ngược...';
+  startTimer(state.timePerQ, q);
+}
+
+function getDefaultSlogan(q, idx) {
+  const total = Math.min(state.numQ, state.questions.length);
+  const alive = state.students.filter(s=>s.alive).length;
+  
+  if (idx === 0) return '🎯 Khởi động nhẹ nhàng – đừng để bị loại ngay nhé!';
+  if (idx === total-1) return '💥 Câu hỏi CUỐI CÙNG – tất cả hay không có gì!';
+  if (alive <= 2) return '⚔️ Một mất một còn – ai sẽ là người chiến thắng?!';
+  if (alive <= 5) return '👑 CHUNG KẾT GẦN RỒI – tập trung tuyệt đối!';
+  if (alive <= 15) return '🔥 Đã đến lúc phân định cao thủ!';
+  
+  const subjectSlogans = {
+    'KHTN': '🔬 Khoa học không có chỗ cho sự đoán mò!',
+    'Toán': '📐 Con số không nói dối – bạn có chắc không?',
+    'Ngữ văn': '✍️ Tiếng Việt đẹp lắm – nhưng câu này có bẫy đấy!',
+    'Lịch sử': '🏛️ Lịch sử đã xảy ra rồi – bạn có nhớ không?',
+    'Địa lí': '🌏 Trái đất rộng lớn – nhưng đáp án chỉ có một!',
+    'Tiếng Anh': '🇬🇧 English time! Think carefully before you answer!',
+    'GDCD': '🤝 Công dân tốt phải biết điều này!',
+    'Tin học': '💻 Thế giới số – bạn có đủ byte não không?'
+  };
+  const subjKey = Object.keys(subjectSlogans).find(k => q.lesson?.includes(k));
+  return subjectSlogans[subjKey] || '🧠 Cần suy nghĩ một chút – não đang hoạt động chưa?';
+}
+
+function startTimer(seconds, q) {
+  clearInterval(state.timerInterval);
+  state.timeLeft = seconds;
+  const ring = document.getElementById('timerRing');
+  const numEl = document.getElementById('timerNum');
+  const circle = document.getElementById('timerCircle');
+  const circumference = 283;
+  
+  function tick() {
+    if (state.paused) return;
+    numEl.textContent = state.timeLeft;
+    const offset = circumference * (1 - state.timeLeft / seconds);
+    ring.style.strokeDashoffset = offset;
+    
+    if (state.timeLeft <= 5) {
+      circle.classList.add('timer-urgent');
+      playCountdownBeep();
+    } else { circle.classList.remove('timer-urgent'); }
+    
+    if (state.timeLeft <= 0) {
+      clearInterval(state.timerInterval);
+      playTimeout();
+      document.getElementById('gameStatus').textContent = '⏰ Hết giờ!';
+      autoRevealAnswer();
+      return;
+    }
+    state.timeLeft--;
+  }
+  
+  tick();
+  state.timerInterval = setInterval(tick, 1000);
+}
+
+function autoRevealAnswer() {
+  const q = state.questions[state.currentQ];
+  if (!q) return;
+  const correct = q.correct;
+  if (q.options) {
+    const btn = document.getElementById(`opt-${correct}`);
+    if (btn) btn.classList.add('correct');
+  }
+  document.getElementById('gameStatus').textContent = `✅ Đáp án: ${correct}${q.options?'. '+q.options[correct]:''}`;
+}
+
+function showAnswer() {
+  clearInterval(state.timerInterval);
+  const q = state.questions[state.currentQ];
+  if (!q) return;
+  playCorrect();
+  spawnParticles();
+  
+  document.getElementById('revealAnswer').textContent = 
+    q.options ? `${q.correct}. ${q.options[q.correct]}` : q.correct;
+  document.getElementById('revealExplain').textContent = q.explanation || '';
+  document.getElementById('answerReveal').classList.add('show');
+  
+  if (q.options) {
+    Object.keys(q.options).forEach(k => {
+      const btn = document.getElementById(`opt-${k}`);
+      if (btn) if(k === q.correct) btn.classList.add('correct');
+    });
+  }
+  document.getElementById('gameStatus').textContent = `✅ Đáp án: ${q.correct}`;
+}
+
+function closeAnswer() {
+  document.getElementById('answerReveal').classList.remove('show');
+}
+
+function nextQuestion() {
+  clearInterval(state.timerInterval);
+  document.getElementById('answerReveal').classList.remove('show');
+  const next = state.currentQ + 1;
+  if (next >= state.questions.length || next >= state.numQ) {
+    endGame();
+  } else {
+    loadQuestion(next);
+  }
+}
+
+function pauseGame() {
+  state.paused = !state.paused;
+  document.getElementById('pauseBtn').textContent = state.paused ? '▶️ Tiếp tục' : '⏸️ Tạm dừng';
+  document.getElementById('gameStatus').textContent = state.paused ? '⏸️ Đã tạm dừng' : '⏳ Đang đếm ngược...';
+  state.paused ? pauseBgMusic() : resumeBgMusic();
+}
+
+async function quickGenQuestion() {
+  const key = state.apiKey || document.getElementById('apiKey')?.value;
+  if (!key) { showToast('⚠️ Cần nhập API Key trong tab AI'); return; }
+  state.apiKey = key;
+  showToast('⚡ AI đang sinh 1 câu hỏi mới...');
+  try {
+    const lesson = state.selectedLessons[0] || (state.selectedSubjects[0] ? CURRICULUM[state.grade][state.selectedSubjects[0]][0] : 'kiến thức lớp '+state.grade);
+    const raw = await callAI([{role:'user',content:`Sinh 1 câu trắc nghiệm 4 đáp án cho lớp ${state.grade}, bài: ${lesson}. Trả về JSON: {"questions":[{...}]}`}],
+      'Chuyên gia đề thi THCS. Trả về JSON thuần túy, không markdown.', 800);
+    const clean = raw.replace(/```json|```/g,'').trim();
+    const parsed = JSON.parse(clean);
+    if (parsed.questions?.[0]) {
+      const newQ = parsed.questions[0];
+      state.questions.splice(state.currentQ + 1, 0, newQ);
+      document.getElementById('qTotal').textContent = Math.min(state.numQ, state.questions.length);
+      showToast('✅ Đã thêm 1 câu hỏi mới!');
+      playCorrect();
+    }
+  } catch(e) { showToast('❌ Lỗi sinh câu: ' + e.message); }
+}
+
+function confirmEndGame() {
+  showModal('🏁 Kết thúc cuộc thi?', 'Bạn có chắc muốn kết thúc cuộc thi không?', endGame);
+}
+
+function endGame() {
+  clearInterval(state.timerInterval);
+  state.gameActive = false;
+  bgMusicPlaying = false; stopBgMusic();
+  const btn = document.getElementById('musicToggleBtn'); if(btn){btn.classList.remove('playing'); document.getElementById('musicLabel').textContent='Nhạc nền: TẮT';}
+  closeModal();
+  
+  const alive = state.students.filter(s=>s.alive);
+  const totalQ = state.currentQ + 1;
+  
+  if (alive.length === 1) {
+    document.getElementById('resultIcon').textContent = '🎊';
+    document.getElementById('resultTitle').textContent = 'CÓ NGƯỜI CHIẾN THẮNG!';
+    document.getElementById('winnerCrown').style.display = 'block';
+    document.getElementById('winnerName').textContent = `Học sinh số ${alive[0].num}`;
+    document.getElementById('winnerBadge').style.display = 'inline-block';
+    playVictory();
+    spawnParticles(30);
+  } else if (alive.length === 0) {
+    document.getElementById('resultIcon').textContent = '😮';
+    document.getElementById('resultTitle').textContent = 'TẤT CẢ CÙNG BỊ LOẠI!';
+    document.getElementById('winnerName').textContent = 'Không có người chiến thắng';
+    document.getElementById('winnerBadge').style.display = 'none';
+    document.getElementById('winnerCrown').style.display = 'none';
+  } else {
+    document.getElementById('resultIcon').textContent = '🏆';
+    document.getElementById('resultTitle').textContent = 'CUỘC THI KẾT THÚC!';
+    document.getElementById('winnerCrown').style.display = 'block';
+    document.getElementById('winnerName').textContent = `${alive.length} học sinh còn lại`;
+    document.getElementById('winnerBadge').style.display = 'inline-block';
+    document.getElementById('winnerBadge').textContent = '🏆 ĐỒNG VÔ ĐỊCH';
+    playVictory();
+    spawnParticles(20);
+  }
+  
+  document.getElementById('resultStats').textContent = 
+    `📊 Đã qua ${totalQ} câu hỏi · ${state.studentCount - alive.length} học sinh bị loại · Lớp ${state.grade} · ${state.selectedSubjects.join(', ')}`;
+  
+  showScreen('result');
+}
+
+function showEliminateModal() {
+  showModal('✏️ Nhấn vào số học sinh trên bảng thi để loại/khôi phục',
+    'Click trực tiếp vào ô số học sinh trong bảng để thay đổi trạng thái.',
+    closeModal, false);
+}
+
+// ===== PARTICLES =====
+function spawnParticles(count=20) {
+  const container = document.getElementById('particles');
+  const colors = ['#FFD700','#FF8C00','#FFF176','#00C853','#3A86FF','#FF1744'];
+  for (let i=0; i<count; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    const size = Math.random()*12+4;
+    p.style.cssText = `width:${size}px;height:${size}px;background:${colors[Math.floor(Math.random()*colors.length)]};left:${Math.random()*100}%;top:${Math.random()*60+30}%;animation-delay:${Math.random()*0.5}s;animation-duration:${1+Math.random()}s`;
+    container.appendChild(p);
+    setTimeout(() => p.remove(), 2000);
+  }
+}
+
+// ===== MODAL & TOAST =====
+function showModal(title, msg, onOk, showCancel=true) {
+  document.getElementById('modalTitle').textContent = title;
+  document.getElementById('modalMsg').textContent = msg;
+  document.getElementById('modalOk').onclick = onOk || closeModal;
+  document.querySelector('.modal-overlay .modal-actions').lastElementChild.style.display = showCancel ? '' : 'none';
+  document.getElementById('mainModal').classList.add('show');
+}
+function closeModal() {
+  document.getElementById('mainModal').classList.remove('show');
+}
+
+function showToast(msg, dur=3000) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), dur);
+}
+
+// ===== INIT =====
+window.addEventListener('load', () => {
+  selectGrade(6);
+  renderProvinces();
+  // Auto-select Tây Ninh as default
+  setTimeout(() => selectProvince('Tây Ninh'), 100);
+});
+</script>
+</body>
+</html>
